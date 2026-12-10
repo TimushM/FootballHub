@@ -2,13 +2,18 @@ package sk.football.ui.controller;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 import sk.football.model.Team;
 import sk.football.service.TeamService;
 
+import java.io.IOException;
 import java.util.List;
 
 public class TeamController {
@@ -54,13 +59,22 @@ public class TeamController {
             loadTeams();
             return;
         }
-        showTeams(teamService.findByName(query));
+        try {
+            showTeams(teamService.findByName(query));
+        } catch (RuntimeException e) {
+            statusLabel.setText("Tímy sa nepodarilo vyhľadať.");
+        }
     }
 
     @FXML
     private void showAllTeams() {
         searchField.clear();
         loadTeams();
+    }
+
+    @FXML
+    private void showMatches() {
+        openScreen("/sk/football/ui/Matches.fxml", "FootballHub — zápasy");
     }
 
     private void loadTeams() {
@@ -86,5 +100,16 @@ public class TeamController {
             case CLUB -> "Klub";
             case NATIONAL -> "Reprezentácia";
         };
+    }
+
+    private void openScreen(String resource, String title) {
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource(resource));
+            Stage stage = (Stage) teamTable.getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.setTitle(title);
+        } catch (IOException | RuntimeException e) {
+            statusLabel.setText("Obrazovku sa nepodarilo otvoriť.");
+        }
     }
 }

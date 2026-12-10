@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="sk.football.ui.controller.MatchController"
+            prefWidth="1100.0" prefHeight="650.0">
+    <top>
+        <VBox spacing="14.0">
+            <padding>
+                <Insets top="24.0" right="24.0" bottom="18.0" left="24.0" />
+            </padding>
+            <HBox spacing="10.0">
+                <Label text="Zápasy" style="-fx-font-size: 24px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" />
+                <Button text="Tímy" onAction="#showTeams" />
+            </HBox>
+            <HBox spacing="10.0">
+                <TextField fx:id="competitionField" promptText="Hľadať súťaž" onAction="#searchMatches" HBox.hgrow="ALWAYS" />
+                <Button text="Hľadať" onAction="#searchMatches" />
+                <Button text="Nadchádzajúce" onAction="#showUpcomingMatches" />
+                <Button text="Všetky zápasy" onAction="#showAllMatches" />
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="matchTable">
+            <columns>
+                <TableColumn fx:id="dateColumn" text="Dátum" prefWidth="150.0" />
+                <TableColumn fx:id="homeTeamColumn" text="Domáci tím" prefWidth="190.0" />
+                <TableColumn fx:id="scoreColumn" text="Skóre" prefWidth="90.0" />
+                <TableColumn fx:id="awayTeamColumn" text="Hostia" prefWidth="190.0" />
+                <TableColumn fx:id="competitionColumn" text="Súťaž" prefWidth="190.0" />
+                <TableColumn fx:id="statusColumn" text="Stav" prefWidth="130.0" />
+            </columns>
+            <BorderPane.margin>
+                <Insets left="24.0" right="24.0" />
+            </BorderPane.margin>
+        </TableView>
+    </center>
+    <bottom>
+        <Label fx:id="statusLabel" text="Načítavajú sa zápasy...">
+            <BorderPane.margin>
+                <Insets top="12.0" right="24.0" bottom="20.0" left="24.0" />
+            </BorderPane.margin>
+        </Label>
+    </bottom>
+</BorderPane>
