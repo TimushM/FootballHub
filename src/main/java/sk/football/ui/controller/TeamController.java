@@ -73,6 +73,11 @@ public class TeamController {
     }
 
     @FXML
+    private void showPlayers() {
+        openScreen("/sk/football/ui/Players.fxml", "FootballHub — hráči");
+    }
+
+    @FXML
     private void showMatches() {
         openScreen("/sk/football/ui/Matches.fxml", "FootballHub — zápasy");
     }

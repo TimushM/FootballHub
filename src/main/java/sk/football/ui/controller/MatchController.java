@@ -109,6 +109,11 @@ public class MatchController {
     }
 
     @FXML
+    private void showPlayers() {
+        openScreen("/sk/football/ui/Players.fxml", "FootballHub — hráči");
+    }
+
+    @FXML
     private void showTeams() {
         openScreen("/sk/football/ui/Teams.fxml", "FootballHub — tímy");
     }
@@ -127,7 +132,6 @@ public class MatchController {
         teamNames = teamService.findAll().stream()
                 .collect(Collectors.toMap(Team::id, Team::name, (first, second) -> first));
     }
-
     private void showMatches(List<Match> matches) {
         matchTable.getItems().setAll(matches);
         if (matches.isEmpty()) {

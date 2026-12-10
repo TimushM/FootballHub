@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="sk.football.ui.controller.PlayerController"
+            prefWidth="1200.0" prefHeight="650.0">
+    <top>
+        <VBox spacing="14.0">
+            <padding>
+                <Insets top="24.0" right="24.0" bottom="18.0" left="24.0" />
+            </padding>
+            <HBox spacing="10.0">
+                <Label text="Hráči" style="-fx-font-size: 24px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" />
+                <Button text="Tímy" onAction="#showTeams" />
+                <Button text="Zápasy" onAction="#showMatches" />
+            </HBox>
+            <HBox spacing="10.0">
+                <TextField fx:id="searchField" promptText="Hľadať hráča podľa mena" onAction="#searchPlayers" HBox.hgrow="ALWAYS" />
+                <Button text="Hľadať" onAction="#searchPlayers" />
+                <Button text="Všetci hráči" onAction="#showAllPlayers" />
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="playerTable">
+            <columns>
+                <TableColumn fx:id="nameColumn" text="Meno hráča" prefWidth="220.0" />
+                <TableColumn fx:id="teamColumn" text="Tím" prefWidth="190.0" />
+                <TableColumn fx:id="positionColumn" text="Pozícia" prefWidth="130.0" />
+                <TableColumn fx:id="countryColumn" text="Krajina" prefWidth="150.0" />
+                <TableColumn fx:id="matchesColumn" text="Zápasy" prefWidth="100.0" />
+                <TableColumn fx:id="goalsColumn" text="Góly" prefWidth="90.0" />
+                <TableColumn fx:id="assistsColumn" text="Asistencie" prefWidth="110.0" />
+            </columns>
+            <BorderPane.margin>
+                <Insets left="24.0" right="24.0" />
+            </BorderPane.margin>
+        </TableView>
+    </center>
+    <bottom>
+        <Label fx:id="statusLabel" text="Načítavajú sa hráči...">
+            <BorderPane.margin>
+                <Insets top="12.0" right="24.0" bottom="20.0" left="24.0" />
+            </BorderPane.margin>
+        </Label>
+    </bottom>
+</BorderPane>

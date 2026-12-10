@@ -20,6 +20,7 @@
             <HBox spacing="10.0">
                 <Label text="Zápasy" style="-fx-font-size: 24px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" />
                 <Button text="Tímy" onAction="#showTeams" />
+                <Button text="Hráči" onAction="#showPlayers" />
             </HBox>
             <HBox spacing="10.0">
                 <TextField fx:id="competitionField" promptText="Hľadať súťaž" onAction="#searchMatches" HBox.hgrow="ALWAYS" />
