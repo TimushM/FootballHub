@@ -21,6 +21,7 @@
                 <Label text="Futbalové tímy" style="-fx-font-size: 24px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" />
                 <Button text="Zápasy" onAction="#showMatches" />
                 <Button text="Hráči" onAction="#showPlayers" />
+                <Button text="Prestupy" onAction="#showTransfers" />
             </HBox>
             <HBox spacing="10.0">
                 <TextField fx:id="searchField" promptText="Hľadať tím, skratku alebo kód" onAction="#searchTeams" HBox.hgrow="ALWAYS" />

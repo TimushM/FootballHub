@@ -74,10 +74,15 @@ public class JdbcPlayerDao implements PlayerDao {
             return List.of();
         }
         String pattern = "%" + name.trim() + "%";
-        String sql = "SELECT " + COLUMNS + " FROM player "
-                + "WHERE display_name ILIKE ? OR first_name ILIKE ? OR last_name ILIKE ? "
-                + "ORDER BY last_name, first_name";
-        return jdbcTemplate.query(sql, PLAYER_ROW_MAPPER, pattern, pattern, pattern);
+        String sql = "SELECT p.id, p.external_id, p.team_id, p.display_name, p.first_name, p.last_name, "
+                + "p.birth_date, p.country, p.position, p.shirt_number, p.height_cm, p.contract_start, "
+                + "p.contract_until, p.matches_played, p.goals, p.assists, p.yellow_cards, p.red_cards "
+                + "FROM player p LEFT JOIN team t ON t.id = p.team_id "
+                + "WHERE p.display_name ILIKE ? OR p.first_name ILIKE ? OR p.last_name ILIKE ? "
+                + "OR t.name ILIKE ? OR t.short_name ILIKE ? OR t.tla ILIKE ? "
+                + "ORDER BY p.last_name, p.first_name";
+        return jdbcTemplate.query(sql, PLAYER_ROW_MAPPER,
+                pattern, pattern, pattern, pattern, pattern, pattern);
     }
 
     @Override
@@ -85,7 +90,6 @@ public class JdbcPlayerDao implements PlayerDao {
         String sql = "SELECT " + COLUMNS + " FROM player WHERE team_id = ? ORDER BY last_name, first_name";
         return jdbcTemplate.query(sql, PLAYER_ROW_MAPPER, teamId);
     }
-
     @Override
     public Player create(Player player) {
         KeyHolder keyHolder = new GeneratedKeyHolder();

@@ -105,6 +105,11 @@ public class PlayerController {
         openScreen("/sk/football/ui/Matches.fxml", "FootballHub — zápasy");
     }
 
+    @FXML
+    private void showTransfers() {
+        openScreen("/sk/football/ui/Transfers.fxml", "FootballHub — prestupy");
+    }
+
     private void loadPlayers() {
         try {
             refreshTeamNames();
@@ -128,6 +133,7 @@ public class PlayerController {
             statusLabel.setText("Počet hráčov: " + players.size());
         }
     }
+
     private String teamName(Long teamId) {
         if (teamId == null) {
             return "Bez tímu";

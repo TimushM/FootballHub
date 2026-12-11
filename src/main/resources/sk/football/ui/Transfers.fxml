@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="sk.football.ui.controller.TransferController"
+            prefWidth="1200.0" prefHeight="650.0">
+    <top>
+        <VBox spacing="14.0">
+            <padding>
+                <Insets top="24.0" right="24.0" bottom="18.0" left="24.0" />
+            </padding>
+            <HBox spacing="10.0">
+                <Label text="Prestupy" style="-fx-font-size: 24px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" />
+                <Button text="Tímy" onAction="#showTeams" />
+                <Button text="Zápasy" onAction="#showMatches" />
+                <Button text="Hráči" onAction="#showPlayers" />
+            </HBox>
+            <HBox spacing="10.0">
+                <TextField fx:id="searchField" promptText="Hľadať hráča, tím alebo typ prestupu" onAction="#searchTransfers" HBox.hgrow="ALWAYS" />
+                <Button text="Hľadať" onAction="#searchTransfers" />
+                <Button text="Všetky prestupy" onAction="#showAllTransfers" />
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="transferTable">
+            <columns>
+                <TableColumn fx:id="dateColumn" text="Dátum" prefWidth="120.0" />
+                <TableColumn fx:id="playerColumn" text="Hráč" prefWidth="210.0" />
+                <TableColumn fx:id="fromTeamColumn" text="Z tímu" prefWidth="210.0" />
+                <TableColumn fx:id="toTeamColumn" text="Do tímu" prefWidth="210.0" />
+                <TableColumn fx:id="typeColumn" text="Typ" prefWidth="160.0" />
+                <TableColumn fx:id="feeColumn" text="Poplatok" prefWidth="150.0" />
+            </columns>
+            <BorderPane.margin>
+                <Insets left="24.0" right="24.0" />
+            </BorderPane.margin>
+        </TableView>
+    </center>
+    <bottom>
+        <Label fx:id="statusLabel" text="Načítavajú sa prestupy...">
+            <BorderPane.margin>
+                <Insets top="12.0" right="24.0" bottom="20.0" left="24.0" />
+            </BorderPane.margin>
+        </Label>
+    </bottom>
+</BorderPane>

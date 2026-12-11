@@ -82,6 +82,11 @@ public class TeamController {
         openScreen("/sk/football/ui/Matches.fxml", "FootballHub — zápasy");
     }
 
+    @FXML
+    private void showTransfers() {
+        openScreen("/sk/football/ui/Transfers.fxml", "FootballHub — prestupy");
+    }
+
     private void loadTeams() {
         try {
             showTeams(teamService.findAll());

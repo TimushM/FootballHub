@@ -118,6 +118,11 @@ public class MatchController {
         openScreen("/sk/football/ui/Teams.fxml", "FootballHub — tímy");
     }
 
+    @FXML
+    private void showTransfers() {
+        openScreen("/sk/football/ui/Transfers.fxml", "FootballHub — prestupy");
+    }
+
     private void loadMatches() {
         try {
             refreshTeamNames();
@@ -127,11 +132,11 @@ public class MatchController {
             statusLabel.setText("Zápasy sa nepodarilo načítať. Skontrolujte pripojenie k databáze.");
         }
     }
-
     private void refreshTeamNames() {
         teamNames = teamService.findAll().stream()
                 .collect(Collectors.toMap(Team::id, Team::name, (first, second) -> first));
     }
+
     private void showMatches(List<Match> matches) {
         matchTable.getItems().setAll(matches);
         if (matches.isEmpty()) {
