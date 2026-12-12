@@ -118,9 +118,14 @@ public class TransferController {
     }
 
 
-@FXML
+    @FXML
     private void showMatches() {
         openScreen("/sk/football/ui/Matches.fxml", "FootballHub — zápasy");
+    }
+
+    @FXML
+    private void showBetting() {
+        openScreen("/sk/football/ui/Betting.fxml", "FootballHub — stávky");
     }
 
     private void loadTransfers() {

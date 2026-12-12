@@ -110,6 +110,11 @@ public class PlayerController {
         openScreen("/sk/football/ui/Transfers.fxml", "FootballHub — prestupy");
     }
 
+    @FXML
+    private void showBetting() {
+        openScreen("/sk/football/ui/Betting.fxml", "FootballHub — stávky");
+    }
+
     private void loadPlayers() {
         try {
             refreshTeamNames();
@@ -125,7 +130,7 @@ public class PlayerController {
                 .collect(Collectors.toMap(Team::id, Team::name, (first, second) -> first));
     }
 
-    private void showPlayers(List<Player> players) {
+private void showPlayers(List<Player> players) {
         playerTable.getItems().setAll(players);
         if (players.isEmpty()) {
             statusLabel.setText("Nenašli sa žiadni hráči.");

@@ -22,6 +22,7 @@
                 <Button text="Zápasy" onAction="#showMatches" />
                 <Button text="Hráči" onAction="#showPlayers" />
                 <Button text="Prestupy" onAction="#showTransfers" />
+                <Button text="Stávky" onAction="#showBetting" />
             </HBox>
             <HBox spacing="10.0">
                 <TextField fx:id="searchField" promptText="Hľadať tím, skratku alebo kód" onAction="#searchTeams" HBox.hgrow="ALWAYS" />

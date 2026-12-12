@@ -128,7 +128,13 @@ public class MatchController {
         openScreen("/sk/football/ui/Odds.fxml", "FootballHub — kurzy");
     }
 
-    private void loadMatches() {
+    @FXML
+    private void showBetting() {
+        openScreen("/sk/football/ui/Betting.fxml", "FootballHub — stávky");
+    }
+
+
+private void loadMatches() {
         try {
             refreshTeamNames();
             showMatches(matchService.findAll());

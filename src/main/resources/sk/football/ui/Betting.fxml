@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="sk.football.ui.controller.BettingController"
+            prefWidth="1200.0" prefHeight="700.0">
+    <top>
+        <VBox spacing="12.0">
+            <padding>
+                <Insets top="22.0" right="24.0" bottom="12.0" left="24.0" />
+            </padding>
+            <HBox spacing="10.0">
+                <Label text="Stávky" style="-fx-font-size: 24px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" />
+                <Button text="História účtu" onAction="#showAccountHistory" />
+                <Button text="Kurzy" onAction="#showOdds" />
+            </HBox>
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <TextField fx:id="emailField" promptText="E-mail" prefWidth="240.0" />
+                <PasswordField fx:id="passwordField" promptText="Heslo" prefWidth="200.0" onAction="#login" />
+                <Button text="Prihlásiť" onAction="#login" />
+                <Button text="Odhlásiť" onAction="#logout" />
+                <Label fx:id="userLabel" text="Nie ste prihlásený." />
+                <Label fx:id="balanceLabel" text="Zostatok: —" />
+            </HBox>
+            <Label text="Demo účet: demo@football.local / demo123" />
+        </VBox>
+    </top>
+    <center>
+        <TabPane fx:id="bettingTabs">
+            <tabs>
+                <Tab text="Ponuka stávok" closable="false">
+                    <TableView fx:id="optionTable" disable="true">
+                        <columns>
+                            <TableColumn fx:id="dateColumn" text="Dátum" prefWidth="150.0" />
+                            <TableColumn fx:id="matchColumn" text="Zápas" prefWidth="310.0" />
+                            <TableColumn fx:id="marketColumn" text="Trh" prefWidth="220.0" />
+                            <TableColumn fx:id="selectionColumn" text="Možnosť" prefWidth="220.0" />
+                            <TableColumn fx:id="oddsColumn" text="Kurz" prefWidth="100.0" />
+                        </columns>
+                    </TableView>
+                </Tab>
+                <Tab text="Moje stávky" closable="false">
+                    <TableView fx:id="betTable">
+                        <columns>
+                            <TableColumn fx:id="betDateColumn" text="Dátum" prefWidth="170.0" />
+                            <TableColumn fx:id="betTypeColumn" text="Typ" prefWidth="150.0" />
+                            <TableColumn fx:id="betStakeColumn" text="Vklad" prefWidth="130.0" />
+                            <TableColumn fx:id="betOddsColumn" text="Kurz" prefWidth="100.0" />
+                            <TableColumn fx:id="betPayoutColumn" text="Možná výhra" prefWidth="150.0" />
+                            <TableColumn fx:id="betStatusColumn" text="Stav" prefWidth="130.0" />
+                        </columns>
+                    </TableView>
+                </Tab>
+                <Tab fx:id="accountHistoryTab" text="História účtu" closable="false">
+                    <TableView fx:id="transactionTable">
+                        <columns>
+                            <TableColumn fx:id="transactionDateColumn" text="Dátum" prefWidth="200.0" />
+                            <TableColumn fx:id="transactionTypeColumn" text="Typ transakcie" prefWidth="220.0" />
+                            <TableColumn fx:id="transactionAmountColumn" text="Suma" prefWidth="180.0" />
+                            <TableColumn fx:id="transactionBalanceColumn" text="Zostatok po transakcii" prefWidth="240.0" />
+                        </columns>
+                    </TableView>
+                </Tab>
+            </tabs>
+            <BorderPane.margin>
+                <Insets left="24.0" right="24.0" />
+            </BorderPane.margin>
+        </TabPane>
+    </center>
+    <bottom>
+        <VBox spacing="10.0">
+            <padding>
+                <Insets top="12.0" right="24.0" bottom="20.0" left="24.0" />
+            </padding>
+            <HBox spacing="12.0" alignment="CENTER_LEFT">
+
+<TextField fx:id="stakeField" promptText="Vklad (€)" prefWidth="180.0" disable="true" />
+                <Label fx:id="payoutLabel" text="Možná výhra: —" />
+                <Button text="Podať stávku" onAction="#placeBet" />
+            </HBox>
+            <Label fx:id="statusLabel" text="Prihláste sa, aby ste mohli podať stávku." />
+        </VBox>
+    </bottom>
+</BorderPane>
