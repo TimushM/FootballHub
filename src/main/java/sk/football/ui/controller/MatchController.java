@@ -123,6 +123,11 @@ public class MatchController {
         openScreen("/sk/football/ui/Transfers.fxml", "FootballHub — prestupy");
     }
 
+    @FXML
+    private void showOdds() {
+        openScreen("/sk/football/ui/Odds.fxml", "FootballHub — kurzy");
+    }
+
     private void loadMatches() {
         try {
             refreshTeamNames();
@@ -132,6 +137,7 @@ public class MatchController {
             statusLabel.setText("Zápasy sa nepodarilo načítať. Skontrolujte pripojenie k databáze.");
         }
     }
+
     private void refreshTeamNames() {
         teamNames = teamService.findAll().stream()
                 .collect(Collectors.toMap(Team::id, Team::name, (first, second) -> first));
