@@ -8,7 +8,6 @@ import sk.football.dao.MarketDao;
 import sk.football.model.Market;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -57,14 +56,14 @@ public class JdbcMarketDao implements MarketDao {
         String sql = "INSERT INTO market (match_id, type, line, status) VALUES (?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id"});
             statement.setLong(1, market.matchId());
             statement.setString(2, market.type().name());
             statement.setBigDecimal(3, market.line());
             statement.setString(4, market.status().name());
             return statement;
         }, keyHolder);
-        return findCreated(keyHolder.getKey(), "trhu");
+        return findCreated(JdbcGeneratedId.from(keyHolder), "trhu");
     }
 
     @Override

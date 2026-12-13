@@ -8,7 +8,6 @@ import sk.football.dao.TeamDao;
 import sk.football.model.Team;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -72,12 +71,12 @@ public class JdbcTeamDao implements TeamDao {
     public Team create(Team team) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = connection.prepareStatement(INSERT_SQL, new String[]{"id"});
             bindTeamFields(statement, team, 1);
             return statement;
         }, keyHolder);
 
-        Number generatedId = keyHolder.getKey();
+        Number generatedId = JdbcGeneratedId.from(keyHolder);
         if (generatedId == null) {
             throw new IllegalStateException("Databáza nevrátila vygenerované ID tímu");
         }

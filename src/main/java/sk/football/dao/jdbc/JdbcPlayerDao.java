@@ -8,7 +8,6 @@ import sk.football.dao.PlayerDao;
 import sk.football.model.Player;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -90,16 +89,17 @@ public class JdbcPlayerDao implements PlayerDao {
         String sql = "SELECT " + COLUMNS + " FROM player WHERE team_id = ? ORDER BY last_name, first_name";
         return jdbcTemplate.query(sql, PLAYER_ROW_MAPPER, teamId);
     }
+
     @Override
     public Player create(Player player) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = connection.prepareStatement(INSERT_SQL, new String[]{"id"});
             bindPlayerFields(statement, player, 1);
             return statement;
         }, keyHolder);
 
-        Number generatedId = keyHolder.getKey();
+        Number generatedId = JdbcGeneratedId.from(keyHolder);
         if (generatedId == null) {
             throw new IllegalStateException("Databáza nevrátila vygenerované ID hráča");
         }

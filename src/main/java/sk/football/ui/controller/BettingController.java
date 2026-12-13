@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -27,10 +28,12 @@ import sk.football.model.Team;
 import sk.football.model.WalletTransaction;
 import sk.football.service.AuthService;
 import sk.football.service.BettingService;
+import sk.football.service.BetSettlementService;
 import sk.football.service.MatchService;
 import sk.football.service.MarketService;
 import sk.football.service.OutcomeService;
 import sk.football.service.TeamService;
+import sk.football.service.WalletService;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -38,11 +41,9 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 public class BettingController {
@@ -130,8 +131,19 @@ public class BettingController {
     @FXML
     private Tab accountHistoryTab;
 
+    @FXML
+    private Button settleButton;
+
+    @FXML
+    private TextField depositField;
+
+    @FXML
+    private Button depositButton;
+
     private final AuthService authService = new AuthService();
     private final BettingService bettingService = new BettingService();
+    private final BetSettlementService betSettlementService = new BetSettlementService();
+    private final WalletService walletService = new WalletService();
     private final AppUserDao appUserDao = Factory.INSTANCE.getAppUserDao();
     private final BetDao betDao = Factory.INSTANCE.getBetDao();
     private final WalletTransactionDao walletTransactionDao = Factory.INSTANCE.getWalletTransactionDao();
@@ -140,8 +152,6 @@ public class BettingController {
     private final OutcomeService outcomeService = new OutcomeService();
     private final TeamService teamService = new TeamService();
     private AppUser currentUser;
-    private List<BettingOption> allOptions = List.of();
-
     @FXML
     private void initialize() {
         dateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().date()));
@@ -166,6 +176,9 @@ public class BettingController {
         );
         loadOptions();
         setBettingEnabled(false);
+        settleButton.setDisable(true);
+        depositField.setDisable(true);
+        depositButton.setDisable(true);
         updatePayoutPreview();
     }
 
@@ -178,6 +191,9 @@ public class BettingController {
             updateBalance();
             loadAccountHistory();
             setBettingEnabled(true);
+            settleButton.setDisable(false);
+            depositField.setDisable(false);
+            depositButton.setDisable(false);
             statusLabel.setText("Môžete vybrať možnosti a podať stávku.");
         } catch (RuntimeException e) {
             statusLabel.setText(e.getMessage() == null ? "Prihlásenie sa nepodarilo." : e.getMessage());
@@ -192,8 +208,13 @@ public class BettingController {
         betTable.getItems().clear();
         transactionTable.getItems().clear();
         passwordField.clear();
+        stakeField.clear();
+        depositField.clear();
         optionTable.getSelectionModel().clearSelection();
         setBettingEnabled(false);
+        settleButton.setDisable(true);
+        depositField.setDisable(true);
+        depositButton.setDisable(true);
         statusLabel.setText("Odhlásili ste sa.");
         updatePayoutPreview();
     }
@@ -217,8 +238,7 @@ public class BettingController {
             return;
         }
 
-
-    try {
+        try {
             var bet = bettingService.placeBet(
                     currentUser.id(),
                     selectedOptions.stream().map(BettingOption::outcomeId).toList(),
@@ -248,6 +268,51 @@ public class BettingController {
         } else {
             loadAccountHistory();
             statusLabel.setText("Zobrazuje sa história vášho účtu.");
+        }
+    }
+
+    @FXML
+    private void settleFinishedMatches() {
+        if (currentUser == null) {
+            statusLabel.setText("Prihláste sa, aby ste vyhodnotili ukončené zápasy.");
+            return;
+        }
+        try {
+            int settled = betSettlementService.settleFinishedMatches();
+            updateBalance();
+            loadAccountHistory();
+            loadOptions();
+            statusLabel.setText(settled == 0
+                    ? "Nenašli sa nové stávky na vyhodnotenie."
+                    : "Vyhodnotili sa tikety: " + settled + ".");
+        } catch (RuntimeException e) {
+            statusLabel.setText(e.getMessage() == null
+                    ? "Stávky sa nepodarilo vyhodnotiť."
+                    : e.getMessage());
+        }
+    }
+
+    @FXML
+    private void depositDemoCredit() {
+        if (currentUser == null) {
+            statusLabel.setText("Prihláste sa, aby ste si dobili demo kredit.");
+            return;
+        }
+        BigDecimal amount;
+        try {
+            amount = parseAmount(depositField.getText());
+        } catch (IllegalArgumentException e) {
+            statusLabel.setText(e.getMessage());
+            return;
+        }
+        try {
+            walletService.depositDemoCredit(currentUser.id(), amount);
+            updateBalance();
+            loadAccountHistory();
+            depositField.clear();
+            statusLabel.setText("Demo kredit bol doplnený o " + amount.toPlainString() + " €.");
+        } catch (RuntimeException e) {
+            statusLabel.setText(e.getMessage() == null ? "Demo kredit sa nepodarilo doplniť." : e.getMessage());
         }
     }
 
@@ -281,9 +346,8 @@ public class BettingController {
                         outcome.odds()
                 ));
             }
-            allOptions = List.copyOf(options);
-            optionTable.getItems().setAll(allOptions);
-            if (allOptions.isEmpty()) {
+            optionTable.getItems().setAll(options);
+            if (options.isEmpty()) {
                 statusLabel.setText("Nie sú dostupné žiadne otvorené možnosti stávok.");
             } else {
                 statusLabel.setText("Vyberte jednu alebo viac možností stávky.");
@@ -299,7 +363,7 @@ public class BettingController {
         balanceLabel.setText("Zostatok: " + currentUser.balance().toPlainString() + " €");
     }
 
-private void loadAccountHistory() {
+    private void loadAccountHistory() {
         if (currentUser == null) {
             return;
         }
@@ -342,9 +406,14 @@ private void loadAccountHistory() {
     }
 
     private void updatePayoutPreview() {
+        List<BettingOption> selectedOptions = optionTable.getSelectionModel().getSelectedItems();
+        if (selectedOptions.isEmpty()) {
+            payoutLabel.setText("Možná výhra: —");
+            return;
+        }
         try {
             BigDecimal stake = parseStake();
-            BigDecimal totalOdds = optionTable.getSelectionModel().getSelectedItems().stream()
+            BigDecimal totalOdds = selectedOptions.stream()
                     .map(BettingOption::odds)
                     .reduce(BigDecimal.ONE, BigDecimal::multiply);
             BigDecimal payout = stake.multiply(totalOdds).setScale(2, RoundingMode.HALF_UP);
@@ -355,16 +424,23 @@ private void loadAccountHistory() {
     }
 
     private BigDecimal parseStake() {
-        String value = stakeField.getText();
+        return parseAmount(stakeField.getText());
+    }
+
+    private BigDecimal parseAmount(String value) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Zadajte výšku vkladu.");
+            throw new IllegalArgumentException("Zadajte sumu.");
         }
         try {
             BigDecimal stake = new BigDecimal(value.trim().replace(',', '.'));
             if (stake.signum() <= 0) {
-                throw new IllegalArgumentException("Vklad musí byť kladné číslo.");
+                throw new IllegalArgumentException("Suma musí byť kladné číslo.");
             }
-            return stake.setScale(2, RoundingMode.HALF_UP);
+            BigDecimal rounded = stake.setScale(2, RoundingMode.HALF_UP);
+            if (rounded.signum() <= 0) {
+                throw new IllegalArgumentException("Suma musí byť aspoň 0,01 €.");
+            }
+            return rounded;
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Zadajte platnú sumu, napríklad 10,00.");
         }
@@ -399,7 +475,7 @@ private void loadAccountHistory() {
         };
     }
 
-private void openScreen(String resource, String title) {
+    private void openScreen(String resource, String title) {
         try {
             Parent root = FXMLLoader.load(getClass().getResource(resource));
             Stage stage = (Stage) optionTable.getScene().getWindow();

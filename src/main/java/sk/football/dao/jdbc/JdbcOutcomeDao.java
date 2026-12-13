@@ -8,7 +8,6 @@ import sk.football.dao.OutcomeDao;
 import sk.football.model.Outcome;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -57,14 +56,14 @@ public class JdbcOutcomeDao implements OutcomeDao {
         String sql = "INSERT INTO outcome (market_id, code, odds, result) VALUES (?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id"});
             statement.setLong(1, outcome.marketId());
             statement.setString(2, outcome.code());
             statement.setBigDecimal(3, outcome.odds());
             statement.setString(4, outcome.result().name());
             return statement;
         }, keyHolder);
-        return findCreated(keyHolder.getKey());
+        return findCreated(JdbcGeneratedId.from(keyHolder));
     }
 
     @Override

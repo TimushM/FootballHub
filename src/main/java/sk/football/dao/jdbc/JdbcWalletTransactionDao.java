@@ -8,7 +8,6 @@ import sk.football.dao.WalletTransactionDao;
 import sk.football.model.WalletTransaction;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
@@ -69,7 +68,7 @@ public class JdbcWalletTransactionDao implements WalletTransactionDao {
                 + "VALUES (?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id"});
             statement.setLong(1, transaction.userId());
             statement.setObject(2, transaction.betId());
             statement.setString(3, transaction.type().name());
@@ -77,10 +76,7 @@ public class JdbcWalletTransactionDao implements WalletTransactionDao {
             statement.setBigDecimal(5, transaction.balanceAfter());
             return statement;
         }, keyHolder);
-        Number generatedId = keyHolder.getKey();
-        if (generatedId == null) {
-            throw new IllegalStateException("Databáza nevrátila vygenerované ID transakcie");
-        }
+        Number generatedId = JdbcGeneratedId.from(keyHolder);
         return findById(generatedId.longValue()).orElseThrow(
                 () -> new IllegalStateException("Vytvorená transakcia sa nenašla")
         );

@@ -8,7 +8,6 @@ import sk.football.dao.TransferDao;
 import sk.football.model.Transfer;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -78,12 +77,12 @@ public class JdbcTransferDao implements TransferDao {
     public Transfer create(Transfer transfer) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = connection.prepareStatement(INSERT_SQL, new String[]{"id"});
             bindTransferFields(statement, transfer, 1);
             return statement;
         }, keyHolder);
 
-        Number generatedId = keyHolder.getKey();
+        Number generatedId = JdbcGeneratedId.from(keyHolder);
         if (generatedId == null) {
             throw new IllegalStateException("Databáza nevrátila vygenerované ID prestupu");
         }

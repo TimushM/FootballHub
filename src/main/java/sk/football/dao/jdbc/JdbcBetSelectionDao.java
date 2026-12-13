@@ -8,7 +8,6 @@ import sk.football.dao.BetSelectionDao;
 import sk.football.model.BetSelection;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -57,14 +56,14 @@ public class JdbcBetSelectionDao implements BetSelectionDao {
         String sql = "INSERT INTO bet_selection (bet_id, outcome_id, odds_at_placement, result) VALUES (?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id"});
             statement.setLong(1, selection.betId());
             statement.setLong(2, selection.outcomeId());
             statement.setBigDecimal(3, selection.oddsAtPlacement());
             statement.setString(4, selection.result().name());
             return statement;
         }, keyHolder);
-        return findCreated(keyHolder.getKey());
+        return findCreated(JdbcGeneratedId.from(keyHolder));
     }
 
     @Override
